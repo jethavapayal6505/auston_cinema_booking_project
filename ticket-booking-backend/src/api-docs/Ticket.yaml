@@ -1,0 +1,251 @@
+tags:
+  - name: Tickets
+    description: Ticket management APIs
+
+paths:
+  /tickets/add:
+    post:
+      summary: Create a new ticket
+      tags: [Tickets]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Ticket"
+      responses:
+        "201":
+          description: Ticket created successfully
+        "400":
+          description: Invalid input
+
+  /tickets/list/{userId}:
+    get:
+      summary: Get all tickets by User ID
+      tags: [Tickets]
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: User ID
+      responses:
+        "200":
+          description: List of all tickets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ticket"
+
+  /tickets/list:
+    get:
+      summary: Get all tickets
+      tags: [Tickets]
+      responses:
+        "200":
+          description: Ticket details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
+        "404":
+          description: Ticket not found
+
+  /tickets/update/{id}:
+    put:
+      summary: Update ticket by ID
+      tags: [Tickets]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Ticket ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Ticket"
+      responses:
+        "200":
+          description: Ticket updated successfully
+        "404":
+          description: Ticket not found
+
+  /tickets/delete/{id}:
+    delete:
+      summary: Delete ticket by ID
+      tags: [Tickets]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Ticket ID
+      responses:
+        "200":
+          description: Ticket deleted successfully
+        "404":
+          description: Ticket not found
+
+  /tickets/export/excel:
+    post:
+      summary: Export Excel Of Tickets
+      tags: [Tickets]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              [
+                {
+                  "id": 2,
+                  "user": "John Doe",
+                  "eventName": "Sample Event",
+                  "status": "COMPLETED",
+                  "date": "Jan 14, 2026",
+                  "time": "10:30:00",
+                  "tickets": "A1, B2",
+                  "bookedOn": "Jan 14"
+                }
+              ]
+            schema:
+              type: array
+              items:
+                type: object
+                required:
+                  - id
+                properties:
+                  id:
+                    type: integer
+                    example: 2
+                  eventName:
+                    type: string
+                    example: Sample Event
+                  status:
+                    type: string
+                    example: COMPLETED
+                  date:
+                    type: string
+                    example: Jan 14, 2026
+                  time:
+                    type: string
+                    example: "10:30:00"
+                  tickets:
+                    type: string
+                    example: "A1, B2"
+                  bookedOn:
+                    type: string
+                    example: Jan 14
+      responses:
+        "200":
+          description: Successful response - returns an Excel file
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        "400":
+          description: Bad Request - The request is invalid or missing required parameters
+        "404":
+          description: Not Found - No data available for the requested criteria
+        "500":
+          description: Internal Server Error - Something went wrong on the server side
+
+  /tickets/filter/export/excel:
+    post:
+      summary: Export Excel Of Filtered Tickets
+      tags: [Tickets]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - filter
+                - sort
+              properties:
+                filter:
+                  type: object
+                  example: { ids: [1], eventIds: [6] }
+                sort:
+                  type: object
+                  example: { sortBy: "id", orderBy: "ASC" }
+      responses:
+        "200":
+          description: Successful response - returns an Excel file
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        "400":
+          description: Bad Request - The request is invalid or missing required parameters
+        "404":
+          description: Not Found - No data available for the requested criteria
+        "500":
+          description: Internal Server Error - Something went wrong on the server side
+
+  /tickets/filter:
+    post:
+      summary: Tickets List With Filter
+      tags: [Tickets]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - filter
+                - sort
+                - page
+              properties:
+                filter:
+                  type: object
+                  example: { ids: [1], eventIds: [6] }
+                sort:
+                  type: object
+                  example: { sortBy: "id", orderBy: "ASC" }
+                page:
+                  type: object
+                  example: { pageNumber: 0, pageLimit: 10 }
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Success
+
+components:
+  schemas:
+    Ticket:
+      type: object
+      required:
+        - userId
+        - eventId
+        - seats
+        - price
+      properties:
+        userId:
+          type: integer
+          description: User ID to which the ticket belongs
+        eventId:
+          type: integer
+          description: Event ID to which the ticket belongs
+        seats:
+          type: json
+          description: Seats of tickets booked/purchased
+        price:
+          type: number
+          format: double
+          description: Price per ticket
+      example:
+        userId: 101
+        eventId: 2
+        seats: ["A1", "B2"]
+        price: 99.99
